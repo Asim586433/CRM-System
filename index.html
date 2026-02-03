@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom CRM Styles */
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary-color: #10b981;
+            --secondary-dark: #0d9668;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --gray-color: #64748b;
+            --gray-light: #e2e8f0;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+            --info-color: #3b82f6;
+            
+            /* Dark mode variables */
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-text: #f1f5f9;
+            --dark-border: #334155;
+        }
+
+        /* Dark mode */
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        body.dark-mode .card {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+        }
+
+        body.dark-mode .navbar,
+        body.dark-mode .sidebar {
+            background-color: var(--dark-card) !important;
+            border-color: var(--dark-border) !important;
+        }
+
+        body.dark-mode .table {
+            color: var(--dark-text);
+        }
+
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            background-color: var(--dark-card);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        /* General Styles */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--light-color);
+            color: #334155;
+            overflow-x: hidden;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        body.dark-mode h1,
+        body.dark-mode h2,
+        body.dark-mode h3,
+        body.dark-mode h4,
+        body.dark-mode h5,
+        body.dark-mode h6 {
+            color: var(--dark-text);
+        }
+
+        /* Links */
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-success {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        /* Cards */
+        .card {
+            border: 1px solid var(--gray-light);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 1.5rem;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: white;
+            border-right: 1px solid var(--gray-light);
+            min-height: calc(100vh - 70px);
+            position: sticky;
+            top: 70px;
+            padding: 20px 0;
+        }
+
+        .sidebar .nav-link {
+            color: var(--dark-color);
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            padding: 1.5rem;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .stats-card i {
+            font-size: 2.5rem;
+            opacity: 0.9;
+            margin-right: 1rem;
+        }
+
+        .stats-card.primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+        }
+
+        .stats-card.success {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #0d9668 100%);
+        }
+
+        .stats-card.warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+        }
+
+        .stats-card.danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+        }
+
+        /* Kanban Board */
+        .kanban-board {
+            display: flex;
+            overflow-x: auto;
+            padding: 20px 0;
+            gap: 20px;
+            min-height: 600px;
+        }
+
+        .kanban-column {
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-mode .kanban-column {
+            background-color: var(--dark-card);
+        }
+
+        .kanban-column-header {
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .kanban-column-content {
+            min-height: 200px;
+        }
+
+        .kanban-card {
+            background-color: white;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: move;
+            transition: all 0.2s;
+        }
+
+        body.dark-mode .kanban-card {
+            background-color: var(--dark-card);
+        }
+
+        .kanban-card:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Sales Funnel */
+        .sales-funnel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .funnel-stage {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .stage-label {
+            width: 150px;
+            font-weight: 600;
+            text-align: right;
+            padding-right: 15px;
+            font-size: 0.9rem;
+        }
+
+        .stage-bar {
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .stage-count {
+            color: #1e293b;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        body.dark-mode .stage-count {
+            color: var(--dark-text);
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-right {
+            padding: 50px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--gray-light);
+            }
+            
+            .kanban-column {
+                min-width: 250px;
+            }
+            
+            .login-left {
+                padding: 30px;
+            }
+            
+            .login-right {
+                padding: 30px;
+            }
+        }
+
+        /* Page Content Area */
+        .page-content {
+            padding: 20px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Active page highlighting */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container - Different views will be shown here -->
+    <div id="app-container">
+        <!-- Login Page (Initial View) -->
+        <div id="login-page" class="page active">
+            <div class="login-container">
+                <div class="login-card">
+                    <div class="row g-0">
+                        <div class="col-lg-6 d-none d-lg-block">
+                            <div class="login-left">
+                                <h2>Streamline Your Business with Our CRM</h2>
+                                <p>Manage your contacts, leads, and sales pipeline in one powerful platform.</p>
+                                
+                                <ul class="list-unstyled">
+                                    <li class="mb-3"><i class="fas fa-check me-2"></i> Centralized contact management</li>
+                                    <li class="mb-3"><i class="fas fa-check me-2"></i> Visual sales pipeline tracking</li>
+                                    <li class="mb-3"><i class="fas fa-check me-2"></i> Task and calendar integration</li>
+                                    <li class="mb-3"><i class="fas fa-check me-2"></i> Powerful analytics and reporting</li>
+                                    <li><i class="fas fa-check me-2"></i> Mobile-responsive design</li>
+                                </ul>
+                                
+                                <div class="mt-5">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                <i class="fas fa-user text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <p class="mb-0 fw-bold">"This CRM has transformed our sales process. Highly recommended!"</p>
+                                            <small>John Doe, Sales Director</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="login-right">
+                                <div class="text-center mb-4">
+                                    <h1 class="text-primary"><i class="fas fa-chart-line me-2"></i>CRMPro</h1>
+                                    <p class="text-muted">Sign in to your account</p>
+                                </div>
+                                
+                                <form id="loginForm">
+                                    <div class="mb-3">
+                                        <label for="email" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="email" placeholder="Enter your email" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="password" placeholder="Enter your password" required>
+                                    </div>
+                                    
+                                    <div class="mb-3 form-check">
+                                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                                        <label class="form-check-label" for="rememberMe">Remember me</label>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                                    </button>
+                                    
+                                    <div class="text-center mb-3">
+                                        <span class="text-muted">Or use demo account:</span>
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm" id="demoAdminBtn">
+                                                Admin Demo
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary btn-sm" id="demoUserBtn">
+                                                User Demo
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                                
+                                <div class="text-center mt-4">
+                                    <p class="text-muted mb-0">Don't have an account? <a href="#" id="registerLink">Register here</a></p>
+                                </div>
+                                
+                                <!-- Login Error Message -->
+                                <div id="loginError" class="alert alert-danger mt-3 d-none" role="alert">
+                                    Invalid email or password. Try: admin@crm.com / admin123
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main CRM Application (Hidden initially) -->
+        <div id="crm-app" class="page">
+            <!-- Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="#" onclick="showPage('dashboard')">
+                        <i class="fas fa-chart-line text-primary me-2"></i>
+                        <span class="fw-bold">CRMPro</span>
+                    </a>
+                    
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ms-auto align-items-center">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="badge bg-danger rounded-pill" id="notificationCount">3</span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end" id="notificationsList">
+                                    <!-- Notifications will be loaded here -->
+                                </div>
+                            </li>
+                            
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <div id="userAvatar" class="rounded-circle me-2 d-flex align-items-center justify-content-center" 
+                                         style="width: 32px; height: 32px; background-color: var(--primary-color); color: white; font-weight: bold;">
+                                        A
+                                    </div>
+                                    <span id="userName">Admin User</span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end">
+                                    <a class="dropdown-item" href="#" onclick="showPage('settings')">
+                                        <i class="fas fa-cog me-2"></i>Settings
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="#" id="logoutBtn">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </a>
+                                </div>
+                            </li>
+                            
+                            <li class="nav-item ms-2">
+                                <button class="btn btn-outline-secondary btn-sm" id="darkModeToggle">
+                                    <i class="fas fa-moon"></i>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- Sidebar -->
+                    <div class="col-lg-2 col-md-3 d-md-block sidebar">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" onclick="showPage('dashboard')">
+                                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showPage('contacts')">
+                                    <i class="fas fa-address-book"></i> Contacts
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showPage('leads')">
+                                    <i class="fas fa-funnel-dollar"></i> Leads
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showPage('opportunities')">
+                                    <i class="fas fa-bullseye"></i> Opportunities
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showPage('tasks')">
+                                    <i class="fas fa-tasks"></i> Tasks
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showPage('reports')">
+                                    <i class="fas fa-chart-bar"></i> Reports
+                                </a>
+                            </li>
+                            <li class="nav-item mt-4">
+                                <div class="nav-link">
+                                    <small class="text-muted">QUICK ACTIONS</small>
+                                </div>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showAddContactModal()">
+                                    <i class="fas fa-user-plus"></i> Add Contact
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showAddLeadModal()">
+                                    <i class="fas fa-plus-circle"></i> Add Lead
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="showAddTaskModal()">
+                                    <i class="fas fa-calendar-plus"></i> Add Task
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Main Content Area -->
+                    <div class="col-lg-10 col-md-9 ms-sm-auto px-4 pt-4 page-content">
+                        <!-- Dashboard Page -->
+                        <div id="dashboard-page" class="page active">
+                            <!-- Welcome Section -->
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2 class="mb-1">Welcome back, <span id="dashboardUserName">Admin</span>!</h2>
+                                    <p class="text-muted mb-0">Here's what's happening with your business today.</p>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="input-group me-2" style="width: 300px;">
+                                        <input type="text" class="form-control" id="dashboardSearch" placeholder="Search...">
+                                        <button class="btn btn-outline-secondary" type="button">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="showQuickAddOptions()">
+                                        <i class="fas fa-plus me-1"></i> Quick Add
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Stats Cards -->
+                            <div class="row mb-4">
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="stats-card primary">
+                                        <i class="fas fa-users"></i>
+                                        <div class="stats-info">
+                                            <h3 id="totalContacts">0</h3>
+                                            <p>Total Contacts</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="stats-card success">
+                                        <i class="fas fa-funnel-dollar"></i>
+                                        <div class="stats-info">
+                                            <h3 id="totalLeads">0</h3>
+                                            <p>Active Leads</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="stats-card warning">
+                                        <i class="fas fa-bullseye"></i>
+                                        <div class="stats-info">
+                                            <h3 id="totalOpportunities">0</h3>
+                                            <p>Opportunities</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="stats-card danger">
+                                        <i class="fas fa-tasks"></i>
+                                        <div class="stats-info">
+                                            <h3 id="pendingTasks">0</h3>
+                                            <p>Pending Tasks</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Charts and Activity -->
+                            <div class="row mb-4">
+                                <div class="col-lg-8">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0">Sales Performance</h5>
+                                            <select class="form-select form-select-sm w-auto" id="salesChartRange">
+                                                <option>This Week</option>
+                                                <option>This Month</option>
+                                                <option selected>This Quarter</option>
+                                            </select>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="salesChart" height="250"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Lead Conversion</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="conversionChart" height="250"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Activity and Upcoming Meetings -->
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0">Recent Activity</h5>
+                                            <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="list-group list-group-flush" id="recentActivityList">
+                                                <!-- Activity items will be loaded here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h5 class="mb-0">Upcoming Meetings</h5>
+                                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="showPage('tasks')">View Calendar</a>
+                                        </div>
+                                        <div class="card-body p-0">
+                                            <div class="list-group list-group-flush" id="upcomingMeetingsList">
+                                                <!-- Meetings will be loaded here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Sales Funnel -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Sales Funnel</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="sales-funnel" id="salesFunnel">
+                                                <!-- Funnel will be loaded here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contacts Page -->
+                        <div id="contacts-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>Contacts Management</h2>
+                                    <p class="text-muted mb-0">Manage all your business contacts in one place</p>
+                                </div>
+                                <div class="d-flex">
+                                    <div class="input-group me-2" style="width: 300px;">
+                                        <input type="text" class="form-control" id="searchContacts" placeholder="Search contacts...">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="searchContacts()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                    <button class="btn btn-primary me-2" onclick="showAddContactModal()">
+                                        <i class="fas fa-plus me-1"></i> Add Contact
+                                    </button>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="exportContacts('csv')">Export as CSV</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportContacts('pdf')">Export as PDF</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Contacts Stats -->
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <div class="card border-start-primary border-start-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title" id="totalContactsCount">0</h5>
+                                                    <p class="card-text text-muted">Total Contacts</p>
+                                                </div>
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-users fa-2x text-primary"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card border-start-success border-start-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title" id="activeContactsCount">0</h5>
+                                                    <p class="card-text text-muted">Active Contacts</p>
+                                                </div>
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-user-check fa-2x text-success"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card border-start-warning border-start-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title" id="recentContactsCount">0</h5>
+                                                    <p class="card-text text-muted">Added This Month</p>
+                                                </div>
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-user-plus fa-2x text-warning"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card border-start-info border-start-3">
+                                        <div class="card-body">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-grow-1">
+                                                    <h5 class="card-title" id="companiesCount">0</h5>
+                                                    <p class="card-text text-muted">Unique Companies</p>
+                                                </div>
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-building fa-2x text-info"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Contacts Table -->
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Company</th>
+                                                    <th>Job Title</th>
+                                                    <th>Email</th>
+                                                    <th>Phone</th>
+                                                    <th>Status</th>
+                                                    <th>Last Contact</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="contactsTableBody">
+                                                <!-- Contacts will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Leads Page -->
+                        <div id="leads-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>Leads Pipeline</h2>
+                                    <p class="text-muted mb-0">Track and manage your sales leads</p>
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-primary" onclick="showAddLeadModal()">
+                                        <i class="fas fa-plus me-1"></i> Add Lead
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Kanban Board -->
+                            <div class="kanban-board" id="leadsKanbanBoard">
+                                <!-- Kanban columns will be loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Opportunities Page -->
+                        <div id="opportunities-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>Sales Opportunities</h2>
+                                    <p class="text-muted mb-0">Track potential sales and revenue</p>
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-plus me-1"></i> Add Opportunity
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5>Opportunities Management</h5>
+                                            <p>This section would contain opportunities management interface.</p>
+                                            <div class="alert alert-info">
+                                                <i class="fas fa-info-circle me-2"></i>
+                                                Opportunities management features would be implemented here.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tasks Page -->
+                        <div id="tasks-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>Tasks & Calendar</h2>
+                                    <p class="text-muted mb-0">Manage your tasks and schedule</p>
+                                </div>
+                                <div class="d-flex">
+                                    <button class="btn btn-primary" onclick="showAddTaskModal()">
+                                        <i class="fas fa-plus me-1"></i> Add Task
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Task List</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="tasksList">
+                                                <!-- Tasks will be loaded here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Calendar</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="calendar"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reports Page -->
+                        <div id="reports-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>Reports & Analytics</h2>
+                                    <p class="text-muted mb-0">Analyze your business performance</p>
+                                </div>
+                                <div class="d-flex">
+                                    <select class="form-select me-2" style="width: 150px;">
+                                        <option>Last 7 Days</option>
+                                        <option>Last 30 Days</option>
+                                        <option>Last Quarter</option>
+                                        <option>Last Year</option>
+                                    </select>
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-download me-1"></i> Export Report
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Performance Overview</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="performanceChart" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Lead Sources</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="leadSourcesChart" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Settings Page -->
+                        <div id="settings-page" class="page">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h2>User Settings</h2>
+                                    <p class="text-muted mb-0">Manage your account preferences</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Profile Settings</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <form id="profileForm">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label">First Name</label>
+                                                        <input type="text" class="form-control" id="profileFirstName" value="Admin">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label">Last Name</label>
+                                                        <input type="text" class="form-control" id="profileLastName" value="User">
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Email</label>
+                                                    <input type="email" class="form-control" id="profileEmail" value="admin@crm.com">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Current Password</label>
+                                                    <input type="password" class="form-control" id="currentPassword">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">New Password</label>
+                                                    <input type="password" class="form-control" id="newPassword">
+                                                </div>
+                                                <button type="submit" class="btn btn-primary">Update Profile</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Preferences</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="darkModeSwitch" checked>
+                                                    <label class="form-check-label" for="darkModeSwitch">Dark Mode</label>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                                    <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <div class="form-check form-switch">
+                                                    <input class="form-check-input" type="checkbox" id="desktopNotifications" checked>
+                                                    <label class="form-check-label" for="desktopNotifications">Desktop Notifications</label>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <button class="btn btn-outline-danger w-100" onclick="confirmDataReset()">
+                                                <i class="fas fa-trash me-2"></i> Reset All Data
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- Add/Edit Contact Modal -->
+    <div class="modal fade" id="contactModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="contactModalTitle">Add New Contact</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="contactForm">
+                        <input type="hidden" id="contactId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="firstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="lastName" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Company</label>
+                                <input type="text" class="form-control" id="company">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Job Title</label>
+                                <input type="text" class="form-control" id="jobTitle">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="status">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Source</label>
+                                <select class="form-select" id="source">
+                                    <option value="Website">Website</option>
+                                    <option value="Referral">Referral</option>
+                                    <option value="Conference">Conference</option>
+                                    <option value="Social Media">Social Media</option>
+                                    <option value="Email Campaign">Email Campaign</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveContactBtn">Save Contact</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Lead Modal -->
+    <div class="modal fade" id="leadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Lead</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="leadForm">
+                        <input type="hidden" id="leadId">
+                        <div class="mb-3">
+                            <label class="form-label">Lead Name *</label>
+                            <input type="text" class="form-control" id="leadName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Company *</label>
+                            <input type="text" class="form-control" id="leadCompany" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="leadEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="leadPhone">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Source</label>
+                            <select class="form-select" id="leadSource">
+                                <option>Website</option>
+                                <option>Referral</option>
+                                <option>Social Media</option>
+                                <option>Email Campaign</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stage</label>
+                            <select class="form-select" id="leadStage">
+                                <option>New Lead</option>
+                                <option>Contacted</option>
+                                <option>Qualified</option>
+                                <option>Proposal</option>
+                                <option>Negotiation</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            <select class="form-select" id="leadPriority">
+                                <option>Low</option>
+                                <option>Medium</option>
+                                <option>High</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Estimated Value ($)</label>
+                            <input type="number" class="form-control" id="leadValue" min="0" step="100">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveLeadBtn">Save Lead</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal fade" id="taskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="taskForm">
+                        <input type="hidden" id="taskId">
+                        <div class="mb-3">
+                            <label class="form-label">Task Title *</label>
+                            <input type="text" class="form-control" id="taskTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="taskDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Due Date</label>
+                                <input type="date" class="form-control" id="taskDueDate">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="taskPriority">
+                                    <option>Low</option>
+                                    <option>Medium</option>
+                                    <option>High</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="taskStatus">
+                                <option>Pending</option>
+                                <option>In Progress</option>
+                                <option>Completed</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="taskReminder">
+                                <label class="form-check-label" for="taskReminder">Set Reminder</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="regName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="regName" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="regEmail" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="regConfirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="regConfirmPassword" required>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ============================================================================
+        // CRM SYSTEM - COMPLETE SINGLE FILE IMPLEMENTATION
+        // ============================================================================
+
+        // Global variables
+        let currentUser = null;
+        let salesChart = null;
+        let conversionChart = null;
+        let performanceChart = null;
+        let leadSourcesChart = null;
+
+        // ============================================================================
+        // DATA MANAGEMENT FUNCTIONS
+        // ============================================================================
+
+        // Initialize sample data with FIXED login credentials
+        function initializeSampleData() {
+            // Check if data already exists
+            if (localStorage.getItem('crmInitialized')) {
+                return;
+            }
+
+            console.log('Initializing sample data...');
+            
+            // Create sample users with SIMPLER CREDENTIALS
+            const users = [
+                {
+                    id: 'admin1',
+                    name: 'Admin User',
+                    email: 'admin@crm.com',
+                    password: 'admin123', // SIMPLER PASSWORD
+                    role: 'admin',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null,
+                    settings: {
+                        darkMode: false,
+                        notifications: true,
+                        emailAlerts: true
+                    }
+                },
+                {
+                    id: 'user1',
+                    name: 'John Smith',
+                    email: 'user@crm.com',
+                    password: 'user123', // SIMPLER PASSWORD
+                    role: 'user',
+                    createdAt: new Date().toISOString(),
+                    lastLogin: null,
+                    settings: {
+                        darkMode: false,
+                        notifications: true,
+                        emailAlerts: true
+                    }
+                }
+            ];
+            
+            console.log('Creating users:', users);
+            localStorage.setItem('crmUsers', JSON.stringify(users));
+
+            // Create sample contacts (20 for quicker loading)
+            const contacts = [];
+            const firstNames = ['John', 'Emma', 'Michael', 'Sarah', 'Robert'];
+            const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones'];
+            const companies = ['TechCorp', 'Innovate Ltd', 'Global Solutions', 'Future Inc', 'Digital Partners'];
+            
+            for (let i = 1; i <= 20; i++) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                
+                contacts.push({
+                    id: `contact${i}`,
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
+                    phone: `+1 (555) ${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                    company: companies[Math.floor(Math.random() * companies.length)],
+                    jobTitle: ['CEO', 'CTO', 'Manager', 'Director', 'Analyst'][Math.floor(Math.random() * 5)],
+                    status: Math.random() > 0.3 ? 'Active' : 'Inactive',
+                    source: ['Website', 'Referral', 'Conference', 'Social Media'][Math.floor(Math.random() * 4)],
+                    addedBy: 'admin1',
+                    createdAt: new Date(Date.now() - Math.floor(Math.random() * 10000000000)).toISOString(),
+                    lastContact: new Date(Date.now() - Math.floor(Math.random() * 5000000000)).toISOString(),
+                    notes: `Sample contact ${i} for testing purposes.`
+                });
+            }
+            
+            localStorage.setItem('crmContacts', JSON.stringify(contacts));
+
+            // Create sample leads (15)
+            const leads = [];
+            const leadStages = ['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+            
+            for (let i = 1; i <= 15; i++) {
+                const company = companies[Math.floor(Math.random() * companies.length)];
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                
+                leads.push({
+                    id: `lead${i}`,
+                    name: `${company} Deal`,
+                    company: company,
+                    contactName: `${firstName} ${lastName}`,
+                    contactEmail: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${company.toLowerCase().replace(' ', '')}.com`,
+                    contactPhone: `+1 (555) ${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                    value: Math.floor(1000 + Math.random() * 100000),
+                    stage: leadStages[Math.floor(Math.random() * leadStages.length)],
+                    priority: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+                    source: ['Website', 'Referral', 'Social Media', 'Email Campaign'][Math.floor(Math.random() * 4)],
+                    assignedTo: 'admin1',
+                    createdAt: new Date(Date.now() - Math.floor(Math.random() * 8000000000)).toISOString(),
+                    followUpDate: new Date(Date.now() + Math.floor(Math.random() * 10000000000)).toISOString(),
+                    notes: `Potential deal with ${company}.`
+                });
+            }
+            
+            localStorage.setItem('crmLeads', JSON.stringify(leads));
+
+            // Create sample tasks (10)
+            const tasks = [];
+            
+            for (let i = 1; i <= 10; i++) {
+                const dueDate = new Date(Date.now() + Math.floor(Math.random() * 15000000000));
+                const isOverdue = dueDate < new Date() && Math.random() > 0.7;
+                
+                tasks.push({
+                    id: `task${i}`,
+                    title: `Task ${i}: ${['Call', 'Email', 'Meeting', 'Follow-up'][Math.floor(Math.random() * 4)]} with ${companies[Math.floor(Math.random() * companies.length)]}`,
+                    description: `Task description ${i}. This is a sample task for testing.`,
+                    status: isOverdue ? 'Overdue' : ['Pending', 'In Progress', 'Completed'][Math.floor(Math.random() * 3)],
+                    priority: ['Low', 'Medium', 'High'][Math.floor(Math.random() * 3)],
+                    dueDate: dueDate.toISOString(),
+                    createdAt: new Date(Date.now() - Math.floor(Math.random() * 3000000000)).toISOString(),
+                    assignedTo: 'admin1'
+                });
+            }
+            
+            localStorage.setItem('crmTasks', JSON.stringify(tasks));
+
+            // Create sample meetings (5)
+            const meetings = [];
+            
+            for (let i = 1; i <= 5; i++) {
+                const startDate = new Date(Date.now() + Math.floor(Math.random() * 20000000000));
+                const endDate = new Date(startDate.getTime() + (60 + Math.random() * 120) * 60000);
+                
+                meetings.push({
+                    id: `meeting${i}`,
+                    title: `Meeting with ${companies[Math.floor(Math.random() * companies.length)]}`,
+                    description: `Discussion about potential partnership.`,
+                    start: startDate.toISOString(),
+                    end: endDate.toISOString(),
+                    type: ['In-person', 'Online', 'Phone'][Math.floor(Math.random() * 3)],
+                    attendees: ['admin1'],
+                    createdBy: 'admin1',
+                    createdAt: new Date().toISOString(),
+                    status: startDate < new Date() ? 'Completed' : 'Scheduled'
+                });
+            }
+            
+            localStorage.setItem('crmMeetings', JSON.stringify(meetings));
+
+            // Mark as initialized
+            localStorage.setItem('crmInitialized', 'true');
+            
+            console.log('Sample data initialized successfully!');
+            console.log('Try logging in with:');
+            console.log('- Admin: admin@crm.com / admin123');
+            console.log('- User: user@crm.com / user123');
+        }
+
+        // ============================================================================
+        // AUTHENTICATION FUNCTIONS - FIXED VERSION
+        // ============================================================================
+
+        function loginUser(email, password) {
+            console.log('Attempting login with:', email, password);
+            
+            const users = JSON.parse(localStorage.getItem('crmUsers')) || [];
+            console.log('Available users:', users);
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                console.log('Login successful for:', user.name);
+                
+                // Update last login
+                user.lastLogin = new Date().toISOString();
+                localStorage.setItem('crmUsers', JSON.stringify(users));
+                
+                // Set current user
+                currentUser = {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    settings: user.settings
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                sessionStorage.setItem('isLoggedIn', 'true');
+                
+                return true;
+            }
+            
+            console.log('Login failed - user not found or password incorrect');
+            return false;
+        }
+
+        function registerUser(name, email, password) {
+            const users = JSON.parse(localStorage.getItem('crmUsers')) || [];
+            
+            // Check if user already exists
+            if (users.find(u => u.email === email)) {
+                return false;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: 'user' + (users.length + 1),
+                name: name,
+                email: email,
+                password: password,
+                role: 'user',
+                createdAt: new Date().toISOString(),
+                lastLogin: null,
+                settings: {
+                    darkMode: false,
+                    notifications: true,
+                    emailAlerts: true
+                }
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('crmUsers', JSON.stringify(users));
+            
+            // Auto login
+            return loginUser(email, password);
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            sessionStorage.removeItem('isLoggedIn');
+            showPage('login');
+        }
+
+        function checkAuth() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const storedUser = localStorage.getItem('currentUser');
+            
+            if (isLoggedIn && storedUser) {
+                try {
+                    currentUser = JSON.parse(storedUser);
+                    return true;
+                } catch (e) {
+                    console.error('Error parsing user data:', e);
+                    return false;
+                }
+            }
+            
+            return false;
+        }
+
+        // ============================================================================
+        // DATA GETTER FUNCTIONS
+        // ============================================================================
+
+        function getAllContacts() {
+            try {
+                return JSON.parse(localStorage.getItem('crmContacts')) || [];
+            } catch (e) {
+                console.error('Error loading contacts:', e);
+                return [];
+            }
+        }
+
+        function getAllLeads() {
+            try {
+                return JSON.parse(localStorage.getItem('crmLeads')) || [];
+            } catch (e) {
+                console.error('Error loading leads:', e);
+                return [];
+            }
+        }
+
+        function getAllTasks() {
+            try {
+                return JSON.parse(localStorage.getItem('crmTasks')) || [];
+            } catch (e) {
+                console.error('Error loading tasks:', e);
+                return [];
+            }
+        }
+
+        function getAllMeetings() {
+            try {
+                return JSON.parse(localStorage.getItem('crmMeetings')) || [];
+            } catch (e) {
+                console.error('Error loading meetings:', e);
+                return [];
+            }
+        }
+
+        function getDashboardStats() {
+            const contacts = getAllContacts();
+            const leads = getAllLeads();
+            const tasks = getAllTasks();
+            
+            const activeLeads = leads.filter(lead => 
+                !['Closed Won', 'Closed Lost'].includes(lead.stage)
+            ).length;
+            
+            const pendingTasks = tasks.filter(task => 
+                task.status !== 'Completed'
+            ).length;
+            
+            return {
+                totalContacts: contacts.length,
+                totalLeads: activeLeads,
+                totalOpportunities: leads.filter(l => l.stage === 'Proposal' || l.stage === 'Negotiation').length,
+                pendingTasks: pendingTasks
+            };
+        }
+
+        // ============================================================================
+        // PAGE MANAGEMENT
+        // ============================================================================
+
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show requested page
+            const pageElement = document.getElementById(pageName + '-page');
+            if (pageElement) {
+                pageElement.classList.add('active');
+            }
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const activeLink = document.querySelector(`.sidebar .nav-link[onclick*="${pageName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            // Load page-specific content
+            switch(pageName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'contacts':
+                    loadContacts();
+                    break;
+                case 'leads':
+                    loadLeads();
+                    break;
+                case 'tasks':
+                    loadTasks();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+
+        // ============================================================================
+        // DASHBOARD FUNCTIONS
+        // ============================================================================
+
+        function loadDashboard() {
+            const stats = getDashboardStats();
+            
+            // Update stats cards
+            document.getElementById('totalContacts').textContent = stats.totalContacts;
+            document.getElementById('totalLeads').textContent = stats.totalLeads;
+            document.getElementById('totalOpportunities').textContent = stats.totalOpportunities;
+            document.getElementById('pendingTasks').textContent = stats.pendingTasks;
+            
+            // Update user name
+            if (currentUser) {
+                document.getElementById('dashboardUserName').textContent = currentUser.name.split(' ')[0];
+                document.getElementById('userName').textContent = currentUser.name;
+                const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('userAvatar').textContent = initials;
+            }
+            
+            // Initialize charts if not already
+            if (!salesChart) {
+                initializeCharts();
+            }
+            
+            // Load recent activity
+            loadRecentActivity();
+            
+            // Load upcoming meetings
+            loadUpcomingMeetings();
+            
+            // Load sales funnel
+            loadSalesFunnel();
+        }
+
+        function initializeCharts() {
+            // Sales Performance Chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                salesChart = new Chart(salesCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [65000, 82000, 75000, 92000, 110000, 95000],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Conversion Chart
+            const conversionCtx = document.getElementById('conversionChart');
+            if (conversionCtx) {
+                conversionChart = new Chart(conversionCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['New Leads', 'Contacted', 'Qualified', 'Proposal', 'Closed Won'],
+                        datasets: [{
+                            data: [45, 34, 23, 16, 5],
+                            backgroundColor: [
+                                '#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#dbeafe'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function loadRecentActivity() {
+            const activityList = document.getElementById('recentActivityList');
+            if (!activityList) return;
+            
+            activityList.innerHTML = '';
+            
+            const activities = [
+                { type: 'contact', text: 'New contact John Smith added', time: '10 minutes ago', icon: 'user-plus', color: 'primary' },
+                { type: 'lead', text: 'Lead ABC Corporation moved to Qualified', time: '1 hour ago', icon: 'check-circle', color: 'success' },
+                { type: 'meeting', text: 'Meeting scheduled with XYZ Ltd', time: '2 hours ago', icon: 'calendar-alt', color: 'warning' },
+                { type: 'task', text: 'Task Follow up with client is overdue', time: '5 hours ago', icon: 'exclamation-triangle', color: 'danger' },
+                { type: 'opportunity', text: 'New opportunity Enterprise Deal created', time: 'Yesterday', icon: 'file-invoice-dollar', color: 'info' }
+            ];
+            
+            activities.forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'list-group-item';
+                item.innerHTML = `
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <div class="bg-${activity.color} rounded-circle p-2 text-white">
+                                <i class="fas fa-${activity.icon}"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <p class="mb-0">${activity.text}</p>
+                            <small class="text-muted">${activity.time}</small>
+                        </div>
+                    </div>
+                `;
+                activityList.appendChild(item);
+            });
+        }
+
+        function loadUpcomingMeetings() {
+            const meetingsList = document.getElementById('upcomingMeetingsList');
+            if (!meetingsList) return;
+            
+            meetingsList.innerHTML = '';
+            
+            const meetings = getAllMeetings()
+                .filter(m => new Date(m.start) > new Date())
+                .sort((a, b) => new Date(a.start) - new Date(b.start))
+                .slice(0, 5);
+            
+            if (meetings.length === 0) {
+                meetingsList.innerHTML = '<div class="list-group-item text-center text-muted">No upcoming meetings</div>';
+                return;
+            }
+            
+            meetings.forEach(meeting => {
+                const startDate = new Date(meeting.start);
+                
+                const item = document.createElement('div');
+                item.className = 'list-group-item';
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${meeting.title}</h6>
+                            <p class="mb-0 small text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                ${startDate.toLocaleDateString()} ${startDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                            </p>
+                        </div>
+                        <span class="badge bg-${meeting.type === 'Online' ? 'success' : meeting.type === 'Phone' ? 'warning' : 'primary'}">
+                            ${meeting.type}
+                        </span>
+                    </div>
+                `;
+                meetingsList.appendChild(item);
+            });
+        }
+
+        function loadSalesFunnel() {
+            const funnel = document.getElementById('salesFunnel');
+            if (!funnel) return;
+            
+            funnel.innerHTML = '';
+            
+            const leads = getAllLeads();
+            const stages = ['New Lead', 'Contacted', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won'];
+            const colors = ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#dbeafe', '#eff6ff'];
+            
+            stages.forEach((stage, index) => {
+                const count = leads.filter(lead => lead.stage === stage).length;
+                const width = Math.max(20, 100 - (index * 15));
+                
+                const stageDiv = document.createElement('div');
+                stageDiv.className = 'funnel-stage';
+                stageDiv.innerHTML = `
+                    <div class="stage-label">${stage}</div>
+                    <div class="stage-bar" style="width: ${width}%; background-color: ${colors[index]}">
+                        <span class="stage-count">${count}</span>
+                    </div>
+                `;
+                funnel.appendChild(stageDiv);
+            });
+        }
+
+        // ============================================================================
+        // CONTACTS FUNCTIONS
+        // ============================================================================
+
+        function loadContacts() {
+            const contacts = getAllContacts();
+            const tbody = document.getElementById('contactsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            // Update stats
+            const activeContacts = contacts.filter(c => c.status === 'Active').length;
+            const recentContacts = contacts.filter(c => {
+                const contactDate = new Date(c.createdAt);
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                return contactDate.getMonth() === currentMonth && 
+                       contactDate.getFullYear() === currentYear;
+            }).length;
+            
+            const companies = [...new Set(contacts.map(c => c.company).filter(Boolean))];
+            
+            document.getElementById('totalContactsCount').textContent = contacts.length;
+            document.getElementById('activeContactsCount').textContent = activeContacts;
+            document.getElementById('recentContactsCount').textContent = recentContacts;
+            document.getElementById('companiesCount').textContent = companies.length;
+            
+            // Display contacts
+            contacts.forEach(contact => {
+                const lastContact = contact.lastContact ? 
+                    new Date(contact.lastContact).toLocaleDateString() : 'Never';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 36px; height: 36px; color: white; font-weight: bold;">
+                                    ${contact.firstName.charAt(0)}${contact.lastName.charAt(0)}
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0">${contact.firstName} ${contact.lastName}</h6>
+                                <small class="text-muted">${contact.email}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${contact.company || '-'}</td>
+                    <td>${contact.jobTitle || '-'}</td>
+                    <td><a href="mailto:${contact.email}">${contact.email}</a></td>
+                    <td>${contact.phone || '-'}</td>
+                    <td>
+                        <span class="badge ${contact.status === 'Active' ? 'bg-success' : 'bg-secondary'}">
+                            ${contact.status}
+                        </span>
+                    </td>
+                    <td>${lastContact}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewContact('${contact.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="editContact('${contact.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteContact('${contact.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function searchContacts() {
+            const searchTerm = document.getElementById('searchContacts').value.toLowerCase();
+            const contacts = getAllContacts();
+            const tbody = document.getElementById('contactsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            const filteredContacts = contacts.filter(contact => 
+                contact.firstName.toLowerCase().includes(searchTerm) ||
+                contact.lastName.toLowerCase().includes(searchTerm) ||
+                contact.email.toLowerCase().includes(searchTerm) ||
+                contact.company.toLowerCase().includes(searchTerm)
+            );
+            
+            filteredContacts.forEach(contact => {
+                const lastContact = contact.lastContact ? 
+                    new Date(contact.lastContact).toLocaleDateString() : 'Never';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center" 
+                                     style="width: 36px; height: 36px; color: white; font-weight: bold;">
+                                    ${contact.firstName.charAt(0)}${contact.lastName.charAt(0)}
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-0">${contact.firstName} ${contact.lastName}</h6>
+                                <small class="text-muted">${contact.email}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${contact.company || '-'}</td>
+                    <td>${contact.jobTitle || '-'}</td>
+                    <td><a href="mailto:${contact.email}">${contact.email}</a></td>
+                    <td>${contact.phone || '-'}</td>
+                    <td>
+                        <span class="badge ${contact.status === 'Active' ? 'bg-success' : 'bg-secondary'}">
+                            ${contact.status}
+                        </span>
+                    </td>
+                    <td>${lastContact}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewContact('${contact.id}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="editContact('${contact.id}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteContact('${contact.id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showAddContactModal() {
+            document.getElementById('contactModalTitle').textContent = 'Add New Contact';
+            document.getElementById('contactId').value = '';
+            document.getElementById('contactForm').reset();
+            
+            const modal = new bootstrap.Modal(document.getElementById('contactModal'));
+            modal.show();
+        }
+
+        function viewContact(contactId) {
+            const contacts = getAllContacts();
+            const contact = contacts.find(c => c.id === contactId);
+            
+            if (!contact) return;
+            
+            document.getElementById('contactModalTitle').textContent = 'Contact Details';
+            document.getElementById('contactId').value = contact.id;
+            document.getElementById('firstName').value = contact.firstName;
+            document.getElementById('lastName').value = contact.lastName;
+            document.getElementById('email').value = contact.email;
+            document.getElementById('phone').value = contact.phone;
+            document.getElementById('company').value = contact.company;
+            document.getElementById('jobTitle').value = contact.jobTitle;
+            document.getElementById('status').value = contact.status;
+            document.getElementById('source').value = contact.source;
+            document.getElementById('notes').value = contact.notes || '';
+            
+            // Make fields readonly
+            document.querySelectorAll('#contactForm input, #contactForm select, #contactForm textarea').forEach(field => {
+                field.setAttribute('readonly', true);
+            });
+            
+            document.getElementById('saveContactBtn').style.display = 'none';
+            
+            const modal = new bootstrap.Modal(document.getElementById('contactModal'));
+            modal.show();
+        }
+
+        function editContact(contactId) {
+            const contacts = getAllContacts();
+            const contact = contacts.find(c => c.id === contactId);
+            
+            if (!contact) return;
+            
+            document.getElementById('contactModalTitle').textContent = 'Edit Contact';
+            document.getElementById('contactId').value = contact.id;
+            document.getElementById('firstName').value = contact.firstName;
+            document.getElementById('lastName').value = contact.lastName;
+            document.getElementById('email').value = contact.email;
+            document.getElementById('phone').value = contact.phone;
+            document.getElementById('company').value = contact.company;
+            document.getElementById('jobTitle').value = contact.jobTitle;
+            document.getElementById('status').value = contact.status;
+            document.getElementById('source').value = contact.source;
+            document.getElementById('notes').value = contact.notes || '';
+            
+            // Make fields editable
+            document.querySelectorAll('#contactForm input, #contactForm select, #contactForm textarea').forEach(field => {
+                field.removeAttribute('readonly');
+            });
+            
+            document.getElementById('saveContactBtn').style.display = 'block';
+            
+            const modal = new bootstrap.Modal(document.getElementById('contactModal'));
+            modal.show();
+        }
+
+        function saveContact() {
+            const contactId = document.getElementById('contactId').value;
+            const contacts = getAllContacts();
+            
+            const contactData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                company: document.getElementById('company').value,
+                jobTitle: document.getElementById('jobTitle').value,
+                status: document.getElementById('status').value,
+                source: document.getElementById('source').value,
+                notes: document.getElementById('notes').value,
+                lastContact: new Date().toISOString()
+            };
+            
+            if (contactId) {
+                // Update existing contact
+                const index = contacts.findIndex(c => c.id === contactId);
+                if (index !== -1) {
+                    contacts[index] = { ...contacts[index], ...contactData };
+                }
+            } else {
+                // Add new contact
+                const newContact = {
+                    id: 'contact' + (contacts.length + 1),
+                    ...contactData,
+                    addedBy: currentUser.id,
+                    createdAt: new Date().toISOString()
+                };
+                contacts.push(newContact);
+            }
+            
+            localStorage.setItem('crmContacts', JSON.stringify(contacts));
+            
+            // Close modal and refresh
+            bootstrap.Modal.getInstance(document.getElementById('contactModal')).hide();
+            loadContacts();
+            if (document.getElementById('dashboard-page').classList.contains('active')) {
+                loadDashboard();
+            }
+            
+            alert('Contact saved successfully!');
+        }
+
+        function deleteContact(contactId) {
+            if (confirm('Are you sure you want to delete this contact?')) {
+                const contacts = getAllContacts();
+                const filteredContacts = contacts.filter(c => c.id !== contactId);
+                localStorage.setItem('crmContacts', JSON.stringify(filteredContacts));
+                loadContacts();
+                if (document.getElementById('dashboard-page').classList.contains('active')) {
+                    loadDashboard();
+                }
+                alert('Contact deleted successfully!');
+            }
+        }
+
+        function exportContacts(format) {
+            const contacts = getAllContacts();
+            
+            if (format === 'csv') {
+                // Simple CSV export
+                const headers = ['Name,Email,Phone,Company,Job Title,Status,Source'];
+                const csvRows = contacts.map(contact => 
+                    `"${contact.firstName} ${contact.lastName}","${contact.email}","${contact.phone}","${contact.company}","${contact.jobTitle}","${contact.status}","${contact.source}"`
+                );
+                
+                const csvContent = headers.concat(csvRows).join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'contacts.csv';
+                a.click();
+                alert('Contacts exported as CSV!');
+            } else {
+                alert('PDF export would be implemented in a production version.');
+            }
+        }
+
+        // ============================================================================
+        // LEADS FUNCTIONS
+        // ============================================================================
+
+        function loadLeads() {
+            const leads = getAllLeads();
+            const board = document.getElementById('leadsKanbanBoard');
+            if (!board) return;
+            
+            board.innerHTML = '';
+            
+            const stages = [
+                { id: 'new', title: 'New Leads', color: '#3b82f6' },
+                { id: 'contacted', title: 'Contacted', color: '#60a5fa' },
+                { id: 'qualified', title: 'Qualified', color: '#93c5fd' },
+                { id: 'proposal', title: 'Proposal', color: '#bfdbfe' },
+                { id: 'negotiation', title: 'Negotiation', color: '#dbeafe' },
+                { id: 'closed-won', title: 'Closed Won', color: '#10b981' },
+                { id: 'closed-lost', title: 'Closed Lost', color: '#ef4444' }
+            ];
+            
+            stages.forEach(stage => {
+                const stageLeads = leads.filter(lead => {
+                    const stageMap = {
+                        'new': 'New Lead',
+                        'contacted': 'Contacted',
+                        'qualified': 'Qualified',
+                        'proposal': 'Proposal',
+                        'negotiation': 'Negotiation',
+                        'closed-won': 'Closed Won',
+                        'closed-lost': 'Closed Lost'
+                    };
+                    return lead.stage === stageMap[stage.id];
+                });
+                
+                const column = document.createElement('div');
+                column.className = 'kanban-column';
+                column.innerHTML = `
+                    <div class="kanban-column-header">
+                        <h5 class="mb-0">${stage.title} <span class="badge bg-secondary">${stageLeads.length}</span></h5>
+                    </div>
+                    <div class="kanban-column-content" id="stage-${stage.id}">
+                        ${stageLeads.map(lead => `
+                            <div class="kanban-card" data-id="${lead.id}">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">${lead.name}</h6>
+                                    <span class="badge ${lead.priority === 'High' ? 'bg-danger' : lead.priority === 'Medium' ? 'bg-warning' : 'bg-secondary'}">
+                                        ${lead.priority}
+                                    </span>
+                                </div>
+                                <p class="small mb-2">${lead.company}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">$${lead.value.toLocaleString()}</small>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="editLead('${lead.id}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                board.appendChild(column);
+            });
+        }
+
+        function showAddLeadModal() {
+            document.getElementById('leadForm').reset();
+            document.getElementById('leadId').value = '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('leadModal'));
+            modal.show();
+        }
+
+        function editLead(leadId) {
+            const leads = getAllLeads();
+            const lead = leads.find(l => l.id === leadId);
+            
+            if (!lead) return;
+            
+            document.getElementById('leadId').value = lead.id;
+            document.getElementById('leadName').value = lead.name;
+            document.getElementById('leadCompany').value = lead.company;
+            document.getElementById('leadEmail').value = lead.contactEmail;
+            document.getElementById('leadPhone').value = lead.contactPhone;
+            document.getElementById('leadSource').value = lead.source;
+            document.getElementById('leadStage').value = lead.stage;
+            document.getElementById('leadPriority').value = lead.priority;
+            document.getElementById('leadValue').value = lead.value;
+            
+            const modal = new bootstrap.Modal(document.getElementById('leadModal'));
+            modal.show();
+        }
+
+        function saveLead() {
+            const leadId = document.getElementById('leadId').value;
+            const leads = getAllLeads();
+            
+            const leadData = {
+                name: document.getElementById('leadName').value,
+                company: document.getElementById('leadCompany').value,
+                contactEmail: document.getElementById('leadEmail').value,
+                contactPhone: document.getElementById('leadPhone').value,
+                source: document.getElementById('leadSource').value,
+                stage: document.getElementById('leadStage').value,
+                priority: document.getElementById('leadPriority').value,
+                value: parseInt(document.getElementById('leadValue').value) || 0,
+                followUpDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+            };
+            
+            if (leadId) {
+                // Update existing lead
+                const index = leads.findIndex(l => l.id === leadId);
+                if (index !== -1) {
+                    leads[index] = { ...leads[index], ...leadData };
+                }
+            } else {
+                // Add new lead
+                const newLead = {
+                    id: 'lead' + (leads.length + 1),
+                    ...leadData,
+                    contactName: leadData.name.split(' ')[0] + ' Contact',
+                    assignedTo: currentUser.id,
+                    createdAt: new Date().toISOString(),
+                    notes: 'New lead added via form.'
+                };
+                leads.push(newLead);
+            }
+            
+            localStorage.setItem('crmLeads', JSON.stringify(leads));
+            
+            bootstrap.Modal.getInstance(document.getElementById('leadModal')).hide();
+            loadLeads();
+            if (document.getElementById('dashboard-page').classList.contains('active')) {
+                loadDashboard();
+            }
+            
+            alert('Lead saved successfully!');
+        }
+
+        // ============================================================================
+        // TASKS FUNCTIONS
+        // ============================================================================
+
+        function loadTasks() {
+            const tasks = getAllTasks();
+            const tasksList = document.getElementById('tasksList');
+            if (!tasksList) return;
+            
+            tasksList.innerHTML = '';
+            
+            const pendingTasks = tasks.filter(t => t.status !== 'Completed');
+            
+            if (pendingTasks.length === 0) {
+                tasksList.innerHTML = '<p class="text-muted">No pending tasks</p>';
+                return;
+            }
+            
+            pendingTasks.forEach(task => {
+                const dueDate = new Date(task.dueDate);
+                const isOverdue = dueDate < new Date() && task.status !== 'Completed';
+                
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item mb-3';
+                taskItem.innerHTML = `
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" ${task.status === 'Completed' ? 'checked' : ''} 
+                                               onchange="toggleTaskComplete('${task.id}', this.checked)">
+                                        <label class="form-check-label">
+                                            <strong>${task.title}</strong>
+                                        </label>
+                                    </div>
+                                    <p class="small mb-0 mt-1">${task.description}</p>
+                                    <div class="mt-2">
+                                        <span class="badge ${task.priority === 'High' ? 'bg-danger' : task.priority === 'Medium' ? 'bg-warning' : 'bg-secondary'} me-2">
+                                            ${task.priority}
+                                        </span>
+                                        <small class="text-muted">
+                                            <i class="far fa-calendar me-1"></i>
+                                            Due: ${dueDate.toLocaleDateString()}
+                                            ${isOverdue ? ' (Overdue)' : ''}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="editTask('${task.id}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="deleteTask('${task.id}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                tasksList.appendChild(taskItem);
+            });
+        }
+
+        function showAddTaskModal() {
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskDueDate').valueAsDate = new Date();
+            
+            const modal = new bootstrap.Modal(document.getElementById('taskModal'));
+            modal.show();
+        }
+
+        function editTask(taskId) {
+            const tasks = getAllTasks();
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (!task) return;
+            
+            const dueDate = new Date(task.dueDate);
+            
+            document.getElementById('taskId').value = task.id;
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDescription').value = task.description;
+            document.getElementById('taskDueDate').value = dueDate.toISOString().split('T')[0];
+            document.getElementById('taskPriority').value = task.priority;
+            document.getElementById('taskStatus').value = task.status;
+            document.getElementById('taskReminder').checked = true;
+            
+            const modal = new bootstrap.Modal(document.getElementById('taskModal'));
+            modal.show();
+        }
+
+        function saveTask() {
+            const taskId = document.getElementById('taskId').value;
+            const tasks = getAllTasks();
+            
+            const taskData = {
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                dueDate: document.getElementById('taskDueDate').value,
+                priority: document.getElementById('taskPriority').value,
+                status: document.getElementById('taskStatus').value,
+                reminder: document.getElementById('taskReminder').checked
+            };
+            
+            if (taskId) {
+                // Update existing task
+                const index = tasks.findIndex(t => t.id === taskId);
+                if (index !== -1) {
+                    tasks[index] = { ...tasks[index], ...taskData };
+                }
+            } else {
+                // Add new task
+                const newTask = {
+                    id: 'task' + (tasks.length + 1),
+                    ...taskData,
+                    assignedTo: currentUser.id,
+                    createdAt: new Date().toISOString()
+                };
+                tasks.push(newTask);
+            }
+            
+            localStorage.setItem('crmTasks', JSON.stringify(tasks));
+            
+            bootstrap.Modal.getInstance(document.getElementById('taskModal')).hide();
+            loadTasks();
+            
+            alert('Task saved successfully!');
+        }
+
+        function toggleTaskComplete(taskId, completed) {
+            const tasks = getAllTasks();
+            const index = tasks.findIndex(t => t.id === taskId);
+            
+            if (index !== -1) {
+                tasks[index].status = completed ? 'Completed' : 'Pending';
+                localStorage.setItem('crmTasks', JSON.stringify(tasks));
+                loadTasks();
+            }
+        }
+
+        function deleteTask(taskId) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                const tasks = getAllTasks();
+                const filteredTasks = tasks.filter(t => t.id !== taskId);
+                localStorage.setItem('crmTasks', JSON.stringify(filteredTasks));
+                loadTasks();
+                alert('Task deleted successfully!');
+            }
+        }
+
+        // ============================================================================
+        // REPORTS FUNCTIONS
+        // ============================================================================
+
+        function loadReports() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart');
+            if (performanceCtx && !performanceChart) {
+                performanceChart = new Chart(performanceCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [65000, 82000, 75000, 92000, 110000, 95000],
+                            backgroundColor: 'rgba(37, 99, 235, 0.7)'
+                        }, {
+                            label: 'Leads',
+                            data: [45, 52, 48, 60, 65, 58],
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Lead Sources Chart
+            const leadSourcesCtx = document.getElementById('leadSourcesChart');
+            if (leadSourcesCtx && !leadSourcesChart) {
+                leadSourcesChart = new Chart(leadSourcesCtx.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: ['Website', 'Referral', 'Social Media', 'Email', 'Events'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: [
+                                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ============================================================================
+        // SETTINGS FUNCTIONS
+        // ============================================================================
+
+        function loadSettings() {
+            if (currentUser) {
+                const nameParts = currentUser.name.split(' ');
+                document.getElementById('profileFirstName').value = nameParts[0] || '';
+                document.getElementById('profileLastName').value = nameParts.slice(1).join(' ') || '';
+                document.getElementById('profileEmail').value = currentUser.email;
+                
+                // Load preferences
+                document.getElementById('darkModeSwitch').checked = document.body.classList.contains('dark-mode');
+            }
+        }
+
+        function confirmDataReset() {
+            if (confirm('Are you sure you want to reset all data? This will delete all contacts, leads, tasks, and meetings.')) {
+                localStorage.clear();
+                initializeSampleData();
+                alert('Data has been reset to sample data. Please refresh the page.');
+                location.reload();
+            }
+        }
+
+        // ============================================================================
+        // UTILITY FUNCTIONS
+        // ============================================================================
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function showQuickAddOptions() {
+            // In a full implementation, this would show a dropdown with options
+            alert('Quick Add: Choose to add Contact, Lead, or Task');
+        }
+
+        // ============================================================================
+        // INITIALIZATION
+        // ============================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('CRM System Initializing...');
+            
+            // Initialize sample data
+            initializeSampleData();
+            
+            // Check authentication
+            if (checkAuth()) {
+                console.log('User is authenticated:', currentUser);
+                showPage('dashboard');
+                document.getElementById('login-page').classList.remove('active');
+                document.getElementById('crm-app').classList.add('active');
+                
+                // Update user info
+                if (currentUser) {
+                    document.getElementById('userName').textContent = currentUser.name;
+                    const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                    document.getElementById('userAvatar').textContent = initials;
+                }
+            } else {
+                console.log('User is not authenticated, showing login page');
+                showPage('login');
+            }
+            
+            // Event Listeners
+            
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const errorDiv = document.getElementById('loginError');
+                
+                // Clear previous error
+                errorDiv.classList.add('d-none');
+                
+                if (loginUser(email, password)) {
+                    console.log('Login successful!');
+                    showPage('dashboard');
+                    document.getElementById('login-page').classList.remove('active');
+                    document.getElementById('crm-app').classList.add('active');
+                    
+                    // Update user info
+                    if (currentUser) {
+                        document.getElementById('userName').textContent = currentUser.name;
+                        const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                        document.getElementById('userAvatar').textContent = initials;
+                    }
+                } else {
+                    console.log('Login failed');
+                    errorDiv.classList.remove('d-none');
+                }
+            });
+            
+            // Demo buttons
+            document.getElementById('demoAdminBtn').addEventListener('click', function() {
+                document.getElementById('email').value = 'admin@crm.com';
+                document.getElementById('password').value = 'admin123';
+                document.getElementById('loginError').classList.add('d-none');
+            });
+            
+            document.getElementById('demoUserBtn').addEventListener('click', function() {
+                document.getElementById('email').value = 'user@crm.com';
+                document.getElementById('password').value = 'user123';
+                document.getElementById('loginError').classList.add('d-none');
+            });
+            
+            // Register link
+            document.getElementById('registerLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                const modal = new bootstrap.Modal(document.getElementById('registerModal'));
+                modal.show();
+            });
+            
+            // Register form
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+                
+                if (registerUser(name, email, password)) {
+                    bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+                    showPage('dashboard');
+                    document.getElementById('login-page').classList.remove('active');
+                    document.getElementById('crm-app').classList.add('active');
+                } else {
+                    alert('User with this email already exists!');
+                }
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                logoutUser();
+            });
+            
+            // Dark mode toggle
+            document.getElementById('darkModeToggle').addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                const icon = this.querySelector('i');
+                if (document.body.classList.contains('dark-mode')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    localStorage.setItem('darkMode', 'enabled');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    localStorage.setItem('darkMode', 'disabled');
+                }
+            });
+            
+            // Check for saved dark mode preference
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').querySelector('i').classList.remove('fa-moon');
+                document.getElementById('darkModeToggle').querySelector('i').classList.add('fa-sun');
+            }
+            
+            // Save contact button
+            document.getElementById('saveContactBtn').addEventListener('click', saveContact);
+            
+            // Save lead button
+            document.getElementById('saveLeadBtn').addEventListener('click', saveLead);
+            
+            // Save task button
+            document.getElementById('saveTaskBtn').addEventListener('click', saveTask);
+            
+            // Profile form
+            document.getElementById('profileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Profile updated successfully!');
+            });
+            
+            // Dark mode switch in settings
+            const darkModeSwitch = document.getElementById('darkModeSwitch');
+            if (darkModeSwitch) {
+                darkModeSwitch.addEventListener('change', function() {
+                    document.body.classList.toggle('dark-mode', this.checked);
+                    localStorage.setItem('darkMode', this.checked ? 'enabled' : 'disabled');
+                });
+            }
+            
+            console.log('CRM System Initialized Successfully!');
+        });
+    </script>
+</body>
+</html>
